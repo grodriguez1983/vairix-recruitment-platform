@@ -38,12 +38,11 @@ como estrategia primaria de ingesta para Fase 1.
    - **Upsert por `teamtailor_id`** a cada registro.
    - Actualiza `sync_state` al finalizar.
 
-3. **Orden de sync** (por dependencias):
-   1. `jobs`
-   2. `candidates`
-   3. `applications`
-   4. `evaluations` / `notes`
-   5. `files` (descarga + storage + parse)
+3. **Orden de sync** (por dependencias): superseded por **ADR-004**,
+   que agrega `stages` y `users` como catálogos previos. Orden vigente:
+   `stages → users → jobs → candidates → applications →
+evaluations/notes → files`. Mantenemos esta sección por trazabilidad,
+   pero la lista canónica vive en ADR-004 §"Orquestación por entidad".
 
 4. **Manejo de errores**:
    - Error de un registro → se loggea, se incrementa contador, el
