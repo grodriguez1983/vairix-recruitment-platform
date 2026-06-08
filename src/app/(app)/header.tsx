@@ -4,6 +4,7 @@
  * no hooks. The theme toggle is a client leaf.
  */
 import { ThemeToggle } from '../theme-toggle';
+import { SyncStatus } from './sync-status';
 
 import type { AppRole } from '@/lib/auth/types';
 
@@ -17,6 +18,7 @@ export function Header({ email, role }: { email: string; role: AppRole }): JSX.E
         </span>
       </div>
       <div className="flex items-center gap-3">
+        {role === 'admin' && <SyncStatus />}
         <ThemeToggle />
         <form action="/logout" method="post">
           <button

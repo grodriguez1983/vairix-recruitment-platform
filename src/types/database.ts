@@ -1202,6 +1202,45 @@ export type Database = {
           },
         ]
       }
+      pipeline_state: {
+        Row: {
+          id: string
+          last_run_error: string | null
+          last_run_finished: string | null
+          last_run_started: string | null
+          last_run_status: string | null
+          last_synced_at: string | null
+          records_processed: number
+          stage: string
+          stale_timeout_minutes: number
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          last_run_error?: string | null
+          last_run_finished?: string | null
+          last_run_started?: string | null
+          last_run_status?: string | null
+          last_synced_at?: string | null
+          records_processed?: number
+          stage: string
+          stale_timeout_minutes?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          last_run_error?: string | null
+          last_run_finished?: string | null
+          last_run_started?: string | null
+          last_run_status?: string | null
+          last_synced_at?: string | null
+          records_processed?: number
+          stage?: string
+          stale_timeout_minutes?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       rejection_categories: {
         Row: {
           code: string
@@ -1778,8 +1817,9 @@ export type Database = {
       }
       match_pre_filter: {
         Args: {
-          must_have_groups_in: Json
+          any_of_skill_ids_in?: string[]
           tenant_id_in: string
+          must_have_groups_in: Json
         }
         Returns: Json
       }
@@ -1803,10 +1843,10 @@ export type Database = {
       }
       semantic_search_embeddings: {
         Args: {
-          candidate_id_filter?: string[]
           query_embedding: number[]
           max_results?: number
           source_type_filter?: string[]
+          candidate_id_filter?: string[]
         }
         Returns: {
           candidate_id: string

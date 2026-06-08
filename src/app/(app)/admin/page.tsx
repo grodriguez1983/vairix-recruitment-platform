@@ -120,6 +120,19 @@ export default async function AdminPage(): Promise<JSX.Element> {
             </div>
           </div>
         </Link>
+        <Link
+          href="/admin/pipeline"
+          className="rounded-lg border border-border bg-surface p-5 transition-colors hover:border-accent/40"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-text-primary">Pipeline</h2>
+              <p className="mt-1 text-xs text-text-muted">
+                Post-sync processing: parse CVs, extract structured data, embeddings.
+              </p>
+            </div>
+          </div>
+        </Link>
       </section>
     </div>
   );
