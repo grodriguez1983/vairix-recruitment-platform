@@ -50,10 +50,17 @@ function optionalBool(attrs: Record<string, unknown>, key: string): boolean {
 export const customFieldsSyncer: EntitySyncer<CustomFieldRow> = {
   entity: 'custom-fields',
 
-  buildInitialRequest(cursor: string | null) {
-    const params: Record<string, string> = { 'page[size]': '30' };
-    if (cursor) params['filter[updated-at][from]'] = cursor;
-    return { path: '/custom-fields', params };
+  buildInitialRequest(_cursor: string | null) {
+    // TT `/v1/custom-fields` rejects `filter[updated-at][from]` with
+    // HTTP 400 (observed 2026-06-05; previously the endpoint accepted
+    // it — TT changed behavior server-side without notice, same way
+    // `/v1/uploads` was tightened on 2026-05-18). The custom-fields
+    // catalog is tiny (typically ≤ 50 rows) so a full scan on every
+    // run is cheap enough that we don't need the `sort + shouldStop`
+    // workaround used by `uploads.ts`. The cursor is preserved in
+    // `sync_state.last_cursor` for diagnostics but no longer drives
+    // the request.
+    return { path: '/custom-fields', params: { 'page[size]': '30' } };
   },
 
   mapResource(resource: TTParsedResource): CustomFieldRow {
