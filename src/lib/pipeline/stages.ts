@@ -38,11 +38,9 @@ export interface PipelineStageMeta {
   essential: boolean;
 }
 
-// RED stub: all stages flagged optional so the parse/extract pin tests
-// fail. [GREEN] flips parse + extract to essential: true.
 export const PIPELINE_STAGE_META: Record<PipelineStage, PipelineStageMeta> = {
-  parse: { costPerRecordUsd: 0, defaultBatchSize: 50, implemented: true, essential: false },
-  extract: { costPerRecordUsd: 0.001, defaultBatchSize: 10, implemented: true, essential: false },
+  parse: { costPerRecordUsd: 0, defaultBatchSize: 50, implemented: true, essential: true },
+  extract: { costPerRecordUsd: 0.001, defaultBatchSize: 10, implemented: true, essential: true },
   'embed-cv': {
     costPerRecordUsd: 0.0001,
     defaultBatchSize: 30,

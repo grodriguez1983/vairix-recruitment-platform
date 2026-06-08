@@ -92,10 +92,10 @@ export function computePipelineStateResponse(
     };
   });
 
-  // RED stub: identical to the old totalPendingImplemented (counts
-  // implemented stages regardless of essential). [GREEN] tightens to
-  // essential AND implemented so embeddings stop padding the chip.
-  const totalPendingEssential = stages.reduce((acc, s) => acc + (s.implemented ? s.pending : 0), 0);
+  const totalPendingEssential = stages.reduce(
+    (acc, s) => acc + (s.essential && s.implemented ? s.pending : 0),
+    0,
+  );
 
   return { stages, totalPendingEssential };
 }
