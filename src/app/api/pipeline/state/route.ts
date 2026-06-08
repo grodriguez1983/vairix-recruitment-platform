@@ -33,6 +33,7 @@ export interface PipelineStageView {
   stage: PipelineStage;
   pending: number;
   implemented: boolean;
+  essential: boolean;
   costPerRecordUsd: number;
   totalCostUsd: number;
   last_run_status: string | null;
@@ -45,10 +46,13 @@ export interface PipelineStageView {
 
 export interface PipelineStateResponse {
   stages: PipelineStageView[];
-  /** Sum of pending across IMPLEMENTED stages — the header chip uses
-   *  this to decide whether to surface a "N pending → /admin/pipeline"
-   *  link after a sync. Non-implemented stages always contribute 0. */
-  totalPendingImplemented: number;
+  /** Sum of pending across stages that are BOTH essential AND
+   *  implemented — the header chip uses this to decide whether to
+   *  surface a "N pending → /admin/pipeline" link after a sync.
+   *  Non-essential stages (embeddings) never contribute, even when
+   *  their pending count is genuinely large, because the recruiter's
+   *  matching workflow doesn't depend on them. */
+  totalPendingEssential: number;
 }
 
 const CANONICAL_INDEX: ReadonlyMap<string, number> = new Map(
@@ -76,6 +80,7 @@ export function computePipelineStateResponse(
       stage,
       pending,
       implemented: meta.implemented,
+      essential: meta.essential,
       costPerRecordUsd: meta.costPerRecordUsd,
       totalCostUsd: meta.costPerRecordUsd * pending,
       last_run_status: r.last_run_status,
@@ -87,12 +92,12 @@ export function computePipelineStateResponse(
     };
   });
 
-  const totalPendingImplemented = stages.reduce(
-    (acc, s) => acc + (s.implemented ? s.pending : 0),
-    0,
-  );
+  // RED stub: identical to the old totalPendingImplemented (counts
+  // implemented stages regardless of essential). [GREEN] tightens to
+  // essential AND implemented so embeddings stop padding the chip.
+  const totalPendingEssential = stages.reduce((acc, s) => acc + (s.implemented ? s.pending : 0), 0);
 
-  return { stages, totalPendingImplemented };
+  return { stages, totalPendingEssential };
 }
 
 function readEnvOrThrow(name: string): string {

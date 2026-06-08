@@ -193,14 +193,14 @@ export function PipelineRunner({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <span className="text-sm text-text-muted">
-          {state.totalPendingImplemented} pending across implemented stages
+          {state.totalPendingEssential} pending across implemented stages
         </span>
         <button
           type="button"
           onClick={() => {
             void onRunAll();
           }}
-          disabled={busyStage !== null || state.totalPendingImplemented === 0}
+          disabled={busyStage !== null || state.totalPendingEssential === 0}
           className="rounded border border-border bg-bg px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-text-primary hover:bg-surface disabled:opacity-50"
         >
           {busyStage !== null ? 'Running…' : 'Run all pending'}

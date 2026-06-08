@@ -77,17 +77,44 @@ describe('computePipelineStateResponse', () => {
     }
   });
 
-  it('totalPendingImplemented sums pending across implemented stages only', () => {
-    // 10 pending in every stage; total should equal 10 × #implemented.
+  it('totalPendingEssential sums pending across essential AND implemented stages only', () => {
+    // 10 pending in every stage; total should equal 10 × #essential-and-implemented
+    // (which today = 2: parse + extract). Embed-* contribute 0 by
+    // design — the recruiter's matching workflow never touches the
+    // embeddings table, so their counts must not pad the header chip.
     const counts = Object.fromEntries(
       CANONICAL_PIPELINE_STAGES.map((s) => [s, 10] as const),
     ) as PendingCountsInput;
     const rows = CANONICAL_PIPELINE_STAGES.map((s) => row({ stage: s }));
     const out = computePipelineStateResponse(rows, counts);
-    const implementedCount = CANONICAL_PIPELINE_STAGES.filter(
-      (s) => PIPELINE_STAGE_META[s].implemented,
+    const eligible = CANONICAL_PIPELINE_STAGES.filter(
+      (s) => PIPELINE_STAGE_META[s].essential && PIPELINE_STAGE_META[s].implemented,
     ).length;
-    expect(out.totalPendingImplemented).toBe(10 * implementedCount);
+    expect(out.totalPendingEssential).toBe(10 * eligible);
+  });
+
+  it('exposes the `essential` flag verbatim from the registry on each view', () => {
+    const rows = CANONICAL_PIPELINE_STAGES.map((s) => row({ stage: s }));
+    const out = computePipelineStateResponse(rows, ZERO_COUNTS);
+    for (const view of out.stages) {
+      expect(view.essential).toBe(PIPELINE_STAGE_META[view.stage].essential);
+    }
+  });
+
+  it('non-essential stage pending NEVER contributes to totalPendingEssential', () => {
+    // Pathological: pile pending only on embed-* (optional) — the
+    // header chip should still report 0 so no one thinks there is
+    // matching work pending.
+    const counts: PendingCountsInput = {
+      ...ZERO_COUNTS,
+      'embed-cv': 8900,
+      'embed-profiles': 8900,
+      'embed-notes': 8900,
+      'embed-evaluations': 8900,
+    };
+    const rows = CANONICAL_PIPELINE_STAGES.map((s) => row({ stage: s }));
+    const out = computePipelineStateResponse(rows, counts);
+    expect(out.totalPendingEssential).toBe(0);
   });
 
   it('drops stages not in the registry (defensive)', () => {

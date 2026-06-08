@@ -61,7 +61,7 @@ function anyRunning(states: readonly SyncStateRow[]): boolean {
 }
 
 interface PipelineBadge {
-  totalPendingImplemented: number;
+  totalPendingEssential: number;
 }
 
 export function SyncStatus(): JSX.Element {
@@ -221,13 +221,13 @@ export function SyncStatus(): JSX.Element {
       >
         {running ? '…' : 'Sync'}
       </button>
-      {pipeline && pipeline.totalPendingImplemented > 0 && (
+      {pipeline && pipeline.totalPendingEssential > 0 && (
         <Link
           href="/admin/pipeline"
           className="rounded border border-warning/40 bg-warning/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-warning hover:bg-warning/20"
           title="Pending post-sync processing — open /admin/pipeline"
         >
-          {pipeline.totalPendingImplemented} pending →
+          {pipeline.totalPendingEssential} pending →
         </Link>
       )}
       {message && (
