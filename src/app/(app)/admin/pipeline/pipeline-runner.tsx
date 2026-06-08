@@ -48,6 +48,11 @@ export function PipelineRunner({
   const [busyStage, setBusyStage] = useState<string | null>(null);
   const [perStage, setPerStage] = useState<Record<string, PerStageRunState>>({});
   const [message, setMessage] = useState<string | null>(null);
+  // Default-collapse optional stages (embed-*). Recruiters using the
+  // matching workflow never touch embeddings, so showing 8900-pending
+  // rows by default makes the page look like a bug. Toggle exposes
+  // them when someone genuinely wants semantic-search coverage.
+  const [showOptional, setShowOptional] = useState<boolean>(false);
 
   const refresh = useCallback(async (): Promise<PipelineStateResponse | null> => {
     try {
@@ -166,9 +171,12 @@ export function PipelineRunner({
     const fresh = (await refresh()) ?? state;
     if (!fresh) return;
 
-    const runnable = fresh.stages.filter((s) => s.implemented && s.pending > 0);
+    // "Run all pending" never auto-fires optional (embed-*) stages —
+    // they cost money and aren't needed for matching. The user has to
+    // expand them and click Run per-stage to opt in.
+    const runnable = fresh.stages.filter((s) => s.essential && s.implemented && s.pending > 0);
     if (runnable.length === 0) {
-      setMessage('Nothing to do — every implemented stage is at 0 pending.');
+      setMessage('Nothing to do — every essential stage is at 0 pending.');
       return;
     }
     const totalCost = runnable.reduce((acc, s) => acc + s.totalCostUsd, 0);
@@ -189,22 +197,45 @@ export function PipelineRunner({
     return <p className="text-sm text-text-muted">Loading pipeline state…</p>;
   }
 
+  const visibleStages = state.stages.filter((s) => s.essential || showOptional);
+  const optionalCount = state.stages.length - state.stages.filter((s) => s.essential).length;
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <span className="text-sm text-text-muted">
-          {state.totalPendingEssential} pending across implemented stages
+          {state.totalPendingEssential} pending across essential stages
         </span>
-        <button
-          type="button"
-          onClick={() => {
-            void onRunAll();
-          }}
-          disabled={busyStage !== null || state.totalPendingEssential === 0}
-          className="rounded border border-border bg-bg px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-text-primary hover:bg-surface disabled:opacity-50"
-        >
-          {busyStage !== null ? 'Running…' : 'Run all pending'}
-        </button>
+        <div className="flex items-center gap-2">
+          {optionalCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowOptional((v) => !v);
+              }}
+              className="rounded border border-border bg-bg px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-text-muted hover:bg-surface hover:text-text-primary"
+              title={
+                showOptional
+                  ? 'Hide stages that only feed semantic search'
+                  : 'Show stages that only feed semantic search'
+              }
+            >
+              {showOptional
+                ? `Hide optional (${optionalCount})`
+                : `Show optional (${optionalCount})`}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              void onRunAll();
+            }}
+            disabled={busyStage !== null || state.totalPendingEssential === 0}
+            className="rounded border border-border bg-bg px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-text-primary hover:bg-surface disabled:opacity-50"
+          >
+            {busyStage !== null ? 'Running…' : 'Run all pending'}
+          </button>
+        </div>
       </div>
 
       <table className="w-full border border-border text-sm">
@@ -219,7 +250,7 @@ export function PipelineRunner({
           </tr>
         </thead>
         <tbody>
-          {state.stages.map((s) => {
+          {visibleStages.map((s) => {
             const run = perStage[s.stage];
             const isBusy = busyStage === s.stage;
             const pct =
@@ -233,6 +264,14 @@ export function PipelineRunner({
                   {!s.implemented && (
                     <span className="ml-2 rounded bg-surface px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-text-muted">
                       coming soon
+                    </span>
+                  )}
+                  {!s.essential && (
+                    <span
+                      className="ml-2 rounded bg-surface px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-text-muted"
+                      title="Feeds semantic search only — not required for matching"
+                    >
+                      optional
                     </span>
                   )}
                 </td>
